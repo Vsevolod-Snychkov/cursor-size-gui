@@ -102,7 +102,7 @@ ImageRGBA getCursorImage(int size) {
     }
     XcursorImageDestroy(cursor_img);
 #elif defined(_WIN32)
-    HCURSOR hCursor = static_cast<HCURSOR>(LoadImageW(nullptr, IDC_ARROW, IMAGE_CURSOR, size, size, LR_SHARED));
+    HCURSOR hCursor = static_cast<HCURSOR>(LoadImageW(nullptr, MAKEINTRESOURCEW(32512), IMAGE_CURSOR, size, size, LR_SHARED));
     if (!hCursor) return img;
     HDC screenDC = GetDC(nullptr);
     HDC memDC = CreateCompatibleDC(screenDC);
