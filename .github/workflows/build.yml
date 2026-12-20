@@ -33,12 +33,11 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-gtk4
             mingw-w64-ucrt-x86_64-pkgconf
-            mingw-w64-ucrt-x86_64-ntldd
       - name: Compile & Bundle DLLs
         run: |
           mkdir -p dist/share/glib-2.0/schemas
           g++ -std=c++17 cursor_size.cpp -o dist/cursor_size.exe $(pkg-config --cflags --libs gtk4) -lgdi32 -luser32 -ladvapi32 -mwindows
-          ntldd -R dist/cursor_size.exe | grep -i 'ucrt64' | awk '{print $3}' | sed 's/\\/\//g' | xargs -r -I '{}' cp -u '{}' dist/
+          cp /ucrt64/bin/*.dll dist/
           cp /ucrt64/share/glib-2.0/schemas/gschemas.compiled dist/share/glib-2.0/schemas/
       - uses: actions/upload-artifact@v4
         with:
