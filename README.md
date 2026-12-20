@@ -16,15 +16,15 @@
 
 ### Linux (Fedora / Ubuntu)
 ```bash
-g++ -std=c++17 cursor_size.cpp -o cursor_size_gui \$(pkg-config --cflags --libs gtk4 gio-2.0 xcursor)
+g++ -std=c++17 cursor_size.cpp -o cursor_size_gui $(pkg-config --cflags --libs gtk4 gio-2.0 xcursor)
 ```
 
 ### Windows (MSYS2 UCRT64)
 ```bash
-g++ -std=c++17 cursor_size.cpp -o cursor_size.exe \$(pkg-config --cflags --libs gtk4) -lgdi32 -luser32 -ladvapi32 -mwindows
+g++ -std=c++17 cursor_size.cpp -o cursor_size.exe $(pkg-config --cflags --libs gtk4) -lgdi32 -luser32 -ladvapi32 -mwindows
 ```
 
 ### macOS (Homebrew)
 ```bash
-clang++ -std=c++17 cursor_size.cpp -o cursor_size_mac \$(pkg-config --cflags --libs gtk4) -framework CoreFoundation -framework ApplicationServices
+clang++ -std=c++17 cursor_size.cpp -o cursor_size_mac $(pkg-config --cflags --libs gtk4) -framework CoreFoundation -framework ApplicationServices
 ```
