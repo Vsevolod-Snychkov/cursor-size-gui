@@ -1,0 +1,57 @@
+name: Build Cross-Platform
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK4 & Xcursor
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libxcursor-dev
+      - name: Compile
+        run: g++ -std=c++17 cursor_size.cpp -o cursor_size_linux $(pkg-config --cflags --libs gtk4 gio-2.0 xcursor)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CursorSize-Linux
+          path: cursor_size_linux
+
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-pkgconf
+      - name: Compile & Bundle DLLs
+        run: |
+          mkdir -p dist
+          g++ -std=c++17 cursor_size.cpp -o dist/cursor_size.exe $(pkg-config --cflags --libs gtk4) -lgdi32 -luser32 -ladvapi32 -mwindows
+          ldd dist/cursor_size.exe | grep '/ucrt64/bin/' | awk '{print $3}' | xargs -I '{}' cp -v '{}' dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CursorSize-Windows
+          path: dist/
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK4
+        run: brew install gtk4 pkg-config
+      - name: Compile
+        run: clang++ -std=c++17 cursor_size.cpp -o cursor_size_mac $(pkg-config --cflags --libs gtk4) -framework CoreFoundation -framework ApplicationServices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CursorSize-macOS
+          path: cursor_size_mac
